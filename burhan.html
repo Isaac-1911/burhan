@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Cat Chaos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  background: #0e1016;
+  color: #eaeaea;
+  font-family: system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  background: #141722;
+  border-bottom: 1px solid #222;
+  padding: 12px 16px;
+  z-index: 100;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+header p {
+  margin: 4px 0 0;
+  font-size: .8rem;
+  color: #9aa0a6;
+}
+
+#status {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  font-size: .75rem;
+  color: #6b6f78;
+}
+
+#grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px,1fr));
+  gap: 12px;
+  padding: 16px;
+}
+
+.cat {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #181c2b;
+  cursor: pointer;
+  transition: transform .2s;
+}
+
+.cat img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+}
+
+.cat:hover {
+  transform: scale(1.03);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .75rem;
+  text-align: center;
+  padding: 8px;
+  opacity: 0;
+}
+
+.cat.show .overlay {
+  opacity: 1;
+}
+
+.shake {
+  animation: shake .3s;
+}
+
+@keyframes shake {
+  0% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-4px); }
+  100% { transform: translateX(0); }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1 id="mission">loading misi…</h1>
+  <p>klik yang paling masuk akal. atau tidak.</p>
+</header>
+
+<div id="grid"></div>
+
+<div id="status">score: 0 | level: 1</div>
+
+<script>
+const grid = document.getElementById("grid");
+const missionText = document.getElementById("mission");
+const status = document.getElementById("status");
+
+let score = 0;
+let level = 1;
+let targetIndex = 0;
+
+const missions = [
+  "KLIK KUCING YANG KELIATAN CAPEK HIDUP",
+  "KUCING YANG SEPERTI TIDAK PEDULI",
+  "KUCING PALING SOK TENANG",
+  "KUCING YANG JUDGING KAMU",
+  "KUCING YANG HARUSNYA TIDUR"
+];
+
+const comments = [
+  "bukan ini",
+  "kucingnya juga bingung",
+  "itu terlalu semangat",
+  "ini bukan solusi",
+  "coba lagi dengan perasaan kosong"
+];
+
+function randomCat() {
+  return "https://cataas.com/cat?random=" + Math.random();
+}
+
+function newMission() {
+  missionText.textContent =
+    missions[Math.floor(Math.random() * missions.length)];
+  targetIndex = Math.floor(Math.random() * grid.children.length);
+}
+
+function addCats(count) {
+  for (let i = 0; i < count; i++) {
+    const cat = document.createElement("div");
+    cat.className = "cat";
+
+    const img = document.createElement("img");
+    img.src = randomCat();
+
+    const overlay = document.createElement("div");
+    overlay.className = "overlay";
+    overlay.textContent =
+      comments[Math.floor(Math.random() * comments.length)];
+
+    cat.appendChild(img);
+    cat.appendChild(overlay);
+
+    cat.addEventListener("click", () => {
+      if ([...grid.children].indexOf(cat) === targetIndex) {
+        score++;
+        level = Math.floor(score / 5) + 1;
+        addCats(level); // chaos pelan-pelan
+        newMission();
+      } else {
+        document.body.classList.add("shake");
+        setTimeout(() => document.body.classList.remove("shake"), 300);
+        cat.classList.add("show");
+        setTimeout(() => cat.classList.remove("show"), 800);
+      }
+      status.textContent = `score: ${score} | level: ${level}`;
+    });
+
+    grid.appendChild(cat);
+  }
+}
+
+// INIT
+addCats(12);
+newMission();
+</script>
+
+</body>
+</html>
+
